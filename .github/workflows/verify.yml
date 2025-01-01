@@ -42,3 +42,18 @@ jobs:
         with:
           node-version: '22'
           cache: npm
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+      - run: npm ci
+      - run: npm run test:postgres
+      - run: flutter pub get --enforce-lockfile
+        working-directory: mobile
+      - run: flutter analyze
+        working-directory: mobile
+      - run: flutter test
+        working-directory: mobile
+      - run: flutter build bundle --debug
+        working-directory: mobile
+      - run: npm run test:native-http
