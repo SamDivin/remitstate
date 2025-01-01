@@ -5,3 +5,10 @@ coverage/
 *.tsbuildinfo
 .env*
 !.env.example
+.local-data/
+.expo/
+mobile/android-export/
+**/.expo/
+
+.cache/
+
