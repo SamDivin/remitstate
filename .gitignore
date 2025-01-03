@@ -19,3 +19,10 @@ mobile/android-export/
 mobile/.expo/
 mobile/android-export/
 mobile/node_modules/
+
+**/.dart_tool/
+**/build/
+**/.pub-cache/
+**/.pub/
+**/.flutter-plugins-dependencies
+.cache-*/
