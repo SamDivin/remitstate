@@ -12,3 +12,10 @@ mobile/android-export/
 
 .cache/
 
+.local-data/
+.cache/
+.cache-*
+*.tsbuildinfo
+mobile/.expo/
+mobile/android-export/
+mobile/node_modules/
