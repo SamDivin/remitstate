@@ -48,3 +48,28 @@ npm run typecheck
 npm test
 npm run build
 npm start
+```
+
+Open **http://localhost:4037/apps/remitstate/**. For a remote development sandbox, use its forwarded HTTPS URL. The server binds to `0.0.0.0`.
+
+| Demo identity | Role | Can do |
+|---|---|---|
+| `sam` | Sender | Create and inspect only Sam’s transfers |
+| `ines` | Separate sender | Create and inspect only Inès’s transfers |
+| `ops` | Operations simulator | Inspect all synthetic transfers; advance legal funding/payout steps; dispatch pending refunds |
+
+Local seeded password: `demo-progress2023`. These are fictitious demo identities, not production accounts. Open a second browser profile/context to observe sender and operator views simultaneously.
+
+Without `REDIS_URL`, refund processing is an **explicit manual SQL runner**, not BullMQ. The operations desk’s **Dispatch pending refunds** action drains pending intent. Configure PostgreSQL and Redis for automatic workers; do not mistake the portable preview for an external payment rail.
+
+```sh
+# Against disposable local test infrastructure with CREATE/DROP DATABASE access:
+ADMIN_DATABASE_URL=postgresql://admin:password@localhost:5432/postgres \
+TEST_REDIS_URL=redis://localhost:6379 npm run test:postgres
+```
+
+Docker/Compose is supplied: copy `.env.example` to `.env`, choose local credentials, then `docker compose up --build`. **Container execution is not verified in this environment.** The separately executed PostgreSQL/Redis integration suite is not presented as a Docker result.
+
+## Native sender client
+
+The [`mobile/`](mobile/README.md) Flutter app is a real HTTP/SSE client, not a WebView. It displays committed state history, payout references and internal refund evidence. It reconnects streams and refreshes on resume. Session tokens stay in memory; restarting the app requires sign-in. HTTPS is required outside explicit debug development.
