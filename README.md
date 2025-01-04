@@ -23,3 +23,28 @@ This is a financial-systems demonstrator with **synthetic funding, payout refere
 stateDiagram-v2
   [*] --> INITIATED: Sender records intent
   INITIATED --> FUNDED: Operator confirms synthetic custody
+  FUNDED --> DISPATCHED: Operator simulates rail dispatch
+  DISPATCHED --> SETTLED: Payout reference required
+  DISPATCHED --> FAILED: Reason and refund intent commit together
+  FAILED --> REFUNDED: Worker commits one principal credit
+  SETTLED --> [*]
+  REFUNDED --> [*]
+```
+
+- **Not just UI rules.** PostgreSQL triggers reject skipped states, modified transfer terms, forged revisions and mutable milestone history.
+- **Ambiguous HTTP responses are recoverable.** An actor-scoped idempotency key binds the normalized request to its stored response. Changed payloads under an old key are rejected.
+- **Competing terminal decisions have one winner.** Revision checks, row locks and serializable transactions prevent both settlement and failure from committing at the same revision.
+- **Failure includes recovery intent.** Its milestone and refund-outbox row share the same SQL transaction.
+- **A retry is not another refund.** The worker derives the full principal from the locked transfer. A unique transfer-bound credit and the REFUNDED milestone commit together.
+- **Live views come from committed truth.** Browser and Dart clients receive authenticated SSE snapshots; reconnect reconstructs the complete journal rather than trusting missed client events.
+
+## Run the web/API workspace
+
+Node 22 recommended. No external service is required for the explicitly labelled portable SQL demonstration.
+
+```sh
+npm ci
+npm run typecheck
+npm test
+npm run build
+npm start
