@@ -73,3 +73,28 @@ Docker/Compose is supplied: copy `.env.example` to `.env`, choose local credenti
 ## Native sender client
 
 The [`mobile/`](mobile/README.md) Flutter app is a real HTTP/SSE client, not a WebView. It displays committed state history, payout references and internal refund evidence. It reconnects streams and refreshes on resume. Session tokens stay in memory; restarting the app requires sign-in. HTTPS is required outside explicit debug development.
+
+**Executed:** seven Flutter tests, clean static analysis, a debug Flutter asset/kernel bundle, and five Dart-client acceptance checks against an actual Nest/PostgreSQL/BullMQ/Redis server. **Not executed:** a signed APK/IPA, installed physical device, background delivery SLA or live provider integration.
+
+## Verification highlights
+
+| Boundary | Executed evidence |
+|---|---|
+| Portable API/SQL | **15 cases pass** on actual PGlite PostgreSQL |
+| Real infrastructure | **15 cases pass** on PostgreSQL 17.12 and Redis 8.0.2 / actual BullMQ workers |
+| Flutter | **7 tests pass**, including 360px widget layout and live SSE cancellation; static analysis clean |
+| Native network client | **5 checks pass** through actual HTTP/SSE, not injected UI fixtures |
+| Browser | Actual two-context milestones, network interruption/reconnect, settlement/refund downloads, isolation and reload; full report linked below |
+| Build / dependencies | Independent locked install, TypeScript check and Next.js production export pass; Node audit snapshot has zero known findings |
+
+A lost worker acknowledgement is deliberately injected **after the SQL credit commits**. Subsequent execution returns the existing terminal state, not a second credit. Direct SQL tests also try to bypass the HTTP state machine. The [verification record](docs/TEST_EVIDENCE.md) separates unique cases, backend-specific executions and native/browser acceptance checks.
+
+## Deliberate boundaries
+
+Principal is a bounded whole-RWF integer; destination is KE/UG/TZ metadata. No FX conversion, fee model, destination-currency payout or real custody is implemented. Failure/refund starts only after DISPATCHED; pre-funding cancellation is not an invented transition. A payout reference is operator-entered synthetic evidence, not a provider-signed bank receipt. Exactly-once external payment delivery is **not** claimed.
+
+The server bootstraps an owner-backed demo schema. Trigger protection applies to ordinary DML; a privileged owner can remove triggers. Production IdP, restricted-runtime/migrations, signed rail callbacks, funding verification, reconciliation, secrets/TLS, recovery/retention, monitoring, load/security review and physical devices remain deployment gates. [Threat model](docs/THREAT_MODEL.md).
+
+## Project context
+
+January 2025 identifies a **retrospective curriculum position**, not a claim of contemporaneous implementation. Personal owner: `SamDivin`; planned public visibility within the Hybrid portfolio, no organizations. Source, execution evidence and limitations—not invented uptake or historical activity—are the portfolio artifact. [History provenance](docs/HISTORY_PROVENANCE.md).
