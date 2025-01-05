@@ -4,3 +4,6 @@ export const metadata = {
   description:
     "Cross-border transfer milestones. Explicit states, inspectable evidence.",
 };
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
