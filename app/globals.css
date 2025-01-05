@@ -681,3 +681,231 @@ button {
 .skip {
   position: fixed;
   top: -90px;
+  left: 15px;
+  padding: 12px;
+  background: #fff;
+  z-index: 100;
+}
+.skip:focus {
+  top: 15px;
+}
+footer {
+  border-top: 1px solid #ccd0c4;
+  margin-top: 50px;
+  padding: 24px 0 45px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  color: #5b6652;
+}
+@media (max-width: 950px) {
+  .tagline {
+    display: none;
+  }
+  .hero {
+    grid-template-columns: 1fr 250px;
+  }
+  .hero h1 {
+    letter-spacing: -2.5px;
+  }
+  .workspace {
+    grid-template-columns: 290px minmax(0, 1fr);
+  }
+  .panel {
+    padding: 20px;
+  }
+  .timeline .split {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .principles {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 700px) {
+  header {
+    padding: 17px 5%;
+    gap: 10px;
+  }
+  .brand {
+    font-size: 19px;
+  }
+  .headerRight {
+    gap: 10px;
+  }
+  .environment {
+    font-size: 9px;
+  }
+  .brandmark {
+    width: 31px;
+    height: 31px;
+  }
+  .headerRight .quiet {
+    padding: 8px;
+    font-size: 9px;
+  }
+  main {
+    padding: 0 5%;
+  }
+  .eyebrowLine {
+    font-size: 8px;
+    gap: 15px;
+    line-height: 1.6;
+  }
+  .eyebrowLine span:last-child {
+    display: none;
+  }
+  .hero {
+    display: block;
+    padding: 34px 0 25px;
+  }
+  .hero h1 {
+    font-size: 49px;
+    letter-spacing: -2.9px;
+  }
+  .hero .overline {
+    font-size: 9px;
+  }
+  .intro {
+    font-size: 14px;
+  }
+  .hero aside {
+    margin-top: 25px;
+    padding-left: 15px;
+    font-size: 11px;
+    max-width: 400px;
+  }
+  .hero aside p {
+    margin-top: 10px;
+  }
+  .notice {
+    display: block;
+    font-size: 9px;
+    padding: 13px;
+  }
+  .notice span {
+    display: block;
+    font-size: 11px;
+    margin-top: 5px;
+  }
+  .loginGrid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .login,
+  .contract {
+    padding: 24px;
+  }
+  .stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .stats > div {
+    padding: 15px;
+  }
+  .stats strong {
+    font-size: 34px;
+    margin: 5px 0;
+  }
+  .stats .overline {
+    font-size: 8px;
+    letter-spacing: 1.1px;
+  }
+  .stats small {
+    font-size: 10px;
+  }
+  .workspaceHeading {
+    align-items: flex-start;
+  }
+  .workspaceHeading h2 {
+    font-size: 26px;
+  }
+  .workspaceHeading .quiet {
+    font-size: 9px;
+    padding: 8px;
+    max-width: 95px;
+    white-space: normal;
+  }
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  .transferList {
+    max-height: 480px;
+    overflow: auto;
+  }
+  .detail > .split {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .detail .overline {
+    font-size: 9px;
+  }
+  .live {
+    font-size: 10px;
+  }
+  .transferHero h2 {
+    font-size: 35px;
+  }
+  .transferHero {
+    gap: 10px;
+  }
+  .transferHero p {
+    font-size: 12px;
+  }
+  .revision {
+    padding-left: 12px;
+    font-size: 8px;
+  }
+  .revision strong {
+    font-size: 38px;
+  }
+  .metadata {
+    grid-template-columns: 1fr;
+  }
+  .metadata span:first-child {
+    grid-column: auto;
+  }
+  .timeline time {
+    font-size: 9px;
+  }
+  .timeline .split {
+    align-items: flex-start;
+  }
+  .panel > .split {
+    flex-wrap: wrap;
+  }
+  .panel > .split .quiet {
+    margin-left: auto;
+  }
+  .principles {
+    grid-template-columns: 1fr;
+    gap: 27px;
+  }
+  .principles h2 {
+    font-size: 30px;
+  }
+  .principles h3 {
+    font-size: 19px;
+  }
+  footer {
+    font-size: 8px;
+    gap: 20px;
+  }
+  h3 {
+    font-size: 23px;
+  }
+  .refund .split {
+    flex-wrap: wrap;
+  }
+  .empty {
+    padding: 25px;
+    min-height: 350px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
