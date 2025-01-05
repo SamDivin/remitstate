@@ -195,3 +195,200 @@ export default function Page() {
             <span className="pill">NestJS · PostgreSQL · BullMQ</span>
             <p>
               Strict transitions. Immutable milestones. Refund intent committed
+              with failure—not remembered after it.
+            </p>
+          </aside>
+        </section>
+        <div className="notice">
+          DEMONSTRATION BOUNDARY{" "}
+          <span>
+            Fictitious records, operator-simulated funding and payout, internal
+            refund credits. No real funds, FX quote, bank connection or
+            regulatory certification.
+          </span>
+        </div>
+        {!user ? (
+          <section className="loginGrid">
+            <div className="panel login">
+              <p className="overline">Inspect the workflow</p>
+              <h2>
+                Choose your side
+                <br />
+                of the transfer.
+              </h2>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void run(async () => {
+                    const x = await api("/session", {
+                      userId: loginId,
+                      password,
+                    });
+                    setUser(x.user);
+                    await load();
+                    setMessage(
+                      "Signed in. Every visible transfer follows this account’s scope.",
+                    );
+                  });
+                }}
+              >
+                <label>
+                  Demo identity
+                  <select
+                    value={loginId}
+                    onChange={(e) => setLoginId(e.target.value)}
+                  >
+                    <option value="sam">Sam Divin · sender</option>
+                    <option value="ines">Inès Keza · separate sender</option>
+                    <option value="ops">
+                      Operations desk · rail simulator
+                    </option>
+                  </select>
+                </label>
+                <label>
+                  Password
+                  <input
+                    type="password"
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                </label>
+                <button disabled={busy} className="primary">
+                  Enter workspace <span>↗</span>
+                </button>
+              </form>
+              <p className="small">
+                Two senders, separate records. Only the operations role can
+                simulate funding, dispatch or payout. Browser sessions use
+                HttpOnly cookies.
+              </p>
+            </div>
+            <section className="contract panel dark">
+              <p className="overline">A small graph. A strict promise.</p>
+              <h2>
+                No skipped states.
+                <br />
+                No silent endings.
+              </h2>
+              <div className="flow">
+                <span>01 / Initiated</span>
+                <b>↓</b>
+                <span>02 / Funded</span>
+                <b>↓</b>
+                <span>03 / Dispatched</span>
+                <div className="branches">
+                  <span>
+                    ↙ Settled
+                    <br />
+                    <small>Reference required</small>
+                  </span>
+                  <span>
+                    Failed ↘<br />
+                    <small>↓ Refunded once</small>
+                  </span>
+                </div>
+              </div>
+              <p>
+                These rules are also database triggers—not merely disabled
+                buttons.
+              </p>
+            </section>
+          </section>
+        ) : (
+          <>
+            <section className="stats" aria-label="Visible transfer summary">
+              <div>
+                <span className="overline">Visible transfers</span>
+                <strong>{String(transfers.length).padStart(2, "0")}</strong>
+                <small>Most recent 100, account-scoped</small>
+              </div>
+              <div>
+                <span className="overline">In progress</span>
+                <strong>{String(inflight).padStart(2, "0")}</strong>
+                <small>Intent, custody or a pending decision</small>
+              </div>
+              <div>
+                <span className="overline">Settled</span>
+                <strong>{String(settled).padStart(2, "0")}</strong>
+                <small>Terminal, reference-backed evidence</small>
+              </div>
+              <div>
+                <span className="overline">Refunded</span>
+                <strong>{String(refunded).padStart(2, "0")}</strong>
+                <small>One synthetic principal credit</small>
+              </div>
+            </section>
+            <div className="workspaceHeading">
+              <div>
+                <span className="overline">
+                  {user.name} / {ops ? "Operations desk" : "Sender workspace"}
+                </span>
+                <h2>Every milestone has a reason.</h2>
+              </div>
+              <button
+                className="quiet"
+                disabled={busy}
+                onClick={() =>
+                  void run(async () => {
+                    await load();
+                    if (selected)
+                      setDetail(await api("/transfers/" + selected));
+                  })
+                }
+              >
+                Refresh snapshot ↻
+              </button>
+            </div>
+            <section className="workspace">
+              <aside className="sidebar">
+                {!ops ? (
+                  <div className="panel">
+                    <p className="overline">01 / Record intent</p>
+                    <h3>A new transfer.</h3>
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        void run(async () => {
+                          await command("/transfers", {
+                            amount,
+                            currency: "RWF",
+                            destination,
+                            recipient,
+                          });
+                          const w = await load();
+                          setSelected(w.transfers[0]?.id ?? "");
+                          setMessage(
+                            "Transfer intent recorded. Funding is a separate operator decision.",
+                          );
+                        });
+                      }}
+                    >
+                      <label>
+                        Principal · whole RWF
+                        <input
+                          type="number"
+                          min="1"
+                          max="1000000000"
+                          step="1"
+                          value={amount}
+                          onChange={(e) => setAmount(Number(e.target.value))}
+                          required
+                        />
+                      </label>
+                      <label>
+                        Destination
+                        <select
+                          value={destination}
+                          onChange={(e) => setDestination(e.target.value)}
+                        >
+                          <option value="KE">Kenya · KE</option>
+                          <option value="UG">Uganda · UG</option>
+                          <option value="TZ">Tanzania · TZ</option>
+                        </select>
+                      </label>
+                      <label>
+                        Fictitious recipient
+                        <input
+                          value={recipient}
+                          onChange={(e) => setRecipient(e.target.value)}
