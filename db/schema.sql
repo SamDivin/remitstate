@@ -31,3 +31,20 @@ CREATE OR REPLACE FUNCTION remit_refund_guard() RETURNS trigger LANGUAGE plpgsql
 DECLARE t transfers%ROWTYPE;
 BEGIN
  SELECT * INTO t FROM transfers WHERE id=NEW.transfer_id FOR UPDATE;
+ IF t.state<>'FAILED' OR NEW.amount<>t.amount OR NEW.currency<>t.currency OR NEW.reference<>'RF-'||t.id OR NEW.id<>'refund-'||t.id THEN RAISE EXCEPTION 'REFUND_CONTRACT_VIOLATION';END IF;
+ RETURN NEW;
+END;$$;
+DROP TRIGGER IF EXISTS refund_contract ON refund_ledger;
+CREATE TRIGGER refund_contract BEFORE INSERT ON refund_ledger FOR EACH ROW EXECUTE FUNCTION remit_refund_guard();
+CREATE OR REPLACE FUNCTION remit_transition_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+ IF TG_OP='INSERT' THEN
+  IF NEW.state<>'INITIATED' OR NEW.revision<>1 OR NEW.proof IS NOT NULL OR NEW.reason IS NOT NULL THEN RAISE EXCEPTION 'INVALID_INITIAL_STATE';END IF;
+  NEW.created_at:=clock_timestamp();NEW.updated_at:=NEW.created_at;RETURN NEW;
+ END IF;
+ IF NEW.id<>OLD.id OR NEW.owner_id<>OLD.owner_id OR NEW.amount<>OLD.amount OR NEW.currency<>OLD.currency OR NEW.destination<>OLD.destination OR NEW.recipient<>OLD.recipient OR NEW.created_at<>OLD.created_at THEN RAISE EXCEPTION 'TRANSFER_TERMS_IMMUTABLE';END IF;
+ IF NOT ((OLD.state='INITIATED' AND NEW.state='FUNDED') OR (OLD.state='FUNDED' AND NEW.state='DISPATCHED') OR (OLD.state='DISPATCHED' AND NEW.state IN('SETTLED','FAILED')) OR (OLD.state='FAILED' AND NEW.state='REFUNDED')) THEN RAISE EXCEPTION 'ILLEGAL_TRANSITION';END IF;
+ IF NEW.revision<>OLD.revision+1 THEN RAISE EXCEPTION 'INVALID_REVISION';END IF;
+ IF NEW.state='SETTLED' AND (NEW.proof IS NULL OR length(trim(NEW.proof))<4 OR NEW.reason IS NOT NULL) THEN RAISE EXCEPTION 'PAYOUT_PROOF_REQUIRED';END IF;
+ IF NEW.state<>'SETTLED' AND NEW.proof IS NOT NULL THEN RAISE EXCEPTION 'UNEXPECTED_PAYOUT_PROOF';END IF;
+ IF NEW.state IN('FAILED','REFUNDED') AND (NEW.reason IS NULL OR length(trim(NEW.reason))<4) THEN RAISE EXCEPTION 'FAILURE_REASON_REQUIRED';END IF;
