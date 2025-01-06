@@ -14,3 +14,20 @@ CREATE TABLE IF NOT EXISTS refund_jobs (
  attempts integer NOT NULL DEFAULT 0,last_error text,created_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
 CREATE TABLE IF NOT EXISTS refund_ledger (
+ id text PRIMARY KEY,transfer_id text NOT NULL UNIQUE REFERENCES transfers(id),amount bigint NOT NULL CHECK(amount>0),currency text NOT NULL,
+ reference text NOT NULL UNIQUE,created_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+CREATE TABLE IF NOT EXISTS command_receipts (
+ actor text NOT NULL,key text NOT NULL,digest text NOT NULL,response jsonb NOT NULL,PRIMARY KEY(actor,key)
+);
+CREATE OR REPLACE FUNCTION remit_immutable() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'EVIDENCE_IMMUTABLE'; END; $$;
+DROP TRIGGER IF EXISTS milestones_immutable ON milestones;
+CREATE TRIGGER milestones_immutable BEFORE UPDATE OR DELETE ON milestones FOR EACH ROW EXECUTE FUNCTION remit_immutable();
+DROP TRIGGER IF EXISTS refund_immutable ON refund_ledger;
+CREATE TRIGGER refund_immutable BEFORE UPDATE OR DELETE ON refund_ledger FOR EACH ROW EXECUTE FUNCTION remit_immutable();
+DROP TRIGGER IF EXISTS receipts_immutable ON command_receipts;
+CREATE TRIGGER receipts_immutable BEFORE UPDATE OR DELETE ON command_receipts FOR EACH ROW EXECUTE FUNCTION remit_immutable();
+CREATE OR REPLACE FUNCTION remit_refund_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE t transfers%ROWTYPE;
+BEGIN
+ SELECT * INTO t FROM transfers WHERE id=NEW.transfer_id FOR UPDATE;
