@@ -392,3 +392,398 @@ export default function Page() {
                         <input
                           value={recipient}
                           onChange={(e) => setRecipient(e.target.value)}
+                          minLength={2}
+                          maxLength={80}
+                          required
+                        />
+                      </label>
+                      <button className="primary" disabled={busy}>
+                        Record transfer <span>↗</span>
+                      </button>
+                    </form>
+                    <p className="small">
+                      Principal is RWF-only. No FX conversion or recipient
+                      payout amount is quoted.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="panel dark">
+                    <p className="overline">Controlled rail simulation</p>
+                    <h3>Authority is explicit.</h3>
+                    <p>
+                      Advance the selected transfer one legal step at a time.
+                      Production provider callbacks, signatures and real funding
+                      verification are outside this demonstrator.
+                    </p>
+                  </div>
+                )}
+                <div className="panel transferList">
+                  <div className="split">
+                    <p className="overline">02 / Select a transfer</p>
+                    <span className="count">{transfers.length}</span>
+                  </div>
+                  {transfers.length === 0 ? (
+                    <p className="small">
+                      No transfers yet. A sender must record the first intent.
+                    </p>
+                  ) : (
+                    transfers.map((t) => (
+                      <button
+                        aria-pressed={selected === t.id}
+                        className={
+                          "transfer " + (selected === t.id ? "selected" : "")
+                        }
+                        key={t.id}
+                        onClick={() => setSelected(t.id)}
+                      >
+                        <span>
+                          <b>{money(t.amount)}</b>
+                          <small>
+                            RW → {t.destination} · {t.recipient}
+                          </small>
+                        </span>
+                        <span className={"state " + t.state.toLowerCase()}>
+                          {label(t.state)}
+                        </span>
+                        <code>
+                          {t.id.slice(0, 8)} / v{t.revision}
+                        </code>
+                      </button>
+                    ))
+                  )}
+                </div>
+                <div className="panel worker">
+                  <p className="overline">Durable refund intent</p>
+                  <h3>{workspace?.worker.mode}</h3>
+                  <p className="small">
+                    {workspace?.worker.counts
+                      ? "Redis-backed workers poll the committed SQL outbox."
+                      : "This preview uses the explicit SQL runner. It does not pretend Redis is running."}
+                  </p>
+                  {ops && (
+                    <button
+                      className="quiet"
+                      disabled={busy}
+                      onClick={() =>
+                        void run(async () => {
+                          await api("/refund-dispatch", {});
+                          await load();
+                          if (selected)
+                            setDetail(await api("/transfers/" + selected));
+                          setMessage(
+                            "Refund outbox dispatched. Existing ledger credits are never duplicated.",
+                          );
+                        })
+                      }
+                    >
+                      Dispatch pending refunds ↗
+                    </button>
+                  )}
+                </div>
+              </aside>
+              <div className="detailColumn">
+                {detail ? (
+                  <>
+                    <section className="panel detail">
+                      <div className="split">
+                        <p className="overline">
+                          03 / Canonical transfer record
+                        </p>
+                        <span className="live">
+                          <i />
+                          {live}
+                        </span>
+                      </div>
+                      <div className="transferHero">
+                        <div>
+                          <span
+                            className={"state " + detail.state.toLowerCase()}
+                          >
+                            {label(detail.state)}
+                          </span>
+                          <h2>{money(detail.amount)}</h2>
+                          <p>
+                            RW → {detail.destination}{" "}
+                            <span className="muted">/ {detail.recipient}</span>
+                          </p>
+                        </div>
+                        <div className="revision">
+                          Revision
+                          <strong>
+                            {detail.revision.toString().padStart(2, "0")}
+                          </strong>
+                        </div>
+                      </div>
+                      <p className="description">
+                        {descriptions[detail.state]}
+                      </p>
+                      <div className="metadata">
+                        <span>
+                          Transfer ID<code>{detail.id}</code>
+                        </span>
+                        <span>
+                          Recorded at<b>{time(detail.created_at)}</b>
+                        </span>
+                        <span>
+                          Owner<b>{detail.owner_id}</b>
+                        </span>
+                      </div>
+                      {detail.proof && (
+                        <div className="receipt">
+                          <span className="overline">
+                            Simulated payout reference
+                          </span>
+                          <strong>{detail.proof}</strong>
+                          <p>
+                            Recorded by the operator, not verified with a live
+                            rail.
+                          </p>
+                        </div>
+                      )}
+                      {detail.reason && (
+                        <div className="reason">
+                          <span className="overline">Failure reason</span>
+                          <p>{detail.reason}</p>
+                        </div>
+                      )}
+                      {ops &&
+                        ["INITIATED", "FUNDED", "DISPATCHED"].includes(
+                          detail.state,
+                        ) && (
+                          <section className="actions">
+                            <p className="overline">
+                              Operator decisions / revision-checked
+                            </p>
+                            {detail.state === "DISPATCHED" ? (
+                              <>
+                                <label>
+                                  Payout reference
+                                  <input
+                                    value={proof}
+                                    onChange={(e) => setProof(e.target.value)}
+                                    maxLength={120}
+                                  />
+                                </label>
+                                <button
+                                  disabled={busy || proof.trim().length < 4}
+                                  className="primary"
+                                  onClick={() =>
+                                    void run(async () => {
+                                      await command(
+                                        "/transfers/" +
+                                          detail.id +
+                                          "/transition",
+                                        {
+                                          expectedRevision: detail.revision,
+                                          state: "SETTLED",
+                                          proof,
+                                        },
+                                      );
+                                      setDetail(
+                                        await api("/transfers/" + detail.id),
+                                      );
+                                      await load();
+                                      setMessage(
+                                        "Payout reference committed. This state is terminal.",
+                                      );
+                                    })
+                                  }
+                                >
+                                  Record settlement ↗
+                                </button>
+                                <label>
+                                  Simulated failure reason
+                                  <input
+                                    value={reason}
+                                    onChange={(e) => setReason(e.target.value)}
+                                    maxLength={200}
+                                  />
+                                </label>
+                                <button
+                                  disabled={busy || reason.trim().length < 4}
+                                  className="danger"
+                                  onClick={() =>
+                                    void run(async () => {
+                                      await command(
+                                        "/transfers/" +
+                                          detail.id +
+                                          "/transition",
+                                        {
+                                          expectedRevision: detail.revision,
+                                          state: "FAILED",
+                                          reason,
+                                        },
+                                      );
+                                      setDetail(
+                                        await api("/transfers/" + detail.id),
+                                      );
+                                      await load();
+                                      setMessage(
+                                        "Failure and refund intent committed together. Refund delivery is a separate worker step.",
+                                      );
+                                    })
+                                  }
+                                >
+                                  Fail payout & record refund intent ↗
+                                </button>
+                              </>
+                            ) : (
+                              <button
+                                disabled={busy}
+                                className="primary"
+                                onClick={() =>
+                                  void run(async () => {
+                                    await command(
+                                      "/transfers/" + detail.id + "/transition",
+                                      {
+                                        expectedRevision: detail.revision,
+                                        state:
+                                          detail.state === "INITIATED"
+                                            ? "FUNDED"
+                                            : "DISPATCHED",
+                                      },
+                                    );
+                                    setDetail(
+                                      await api("/transfers/" + detail.id),
+                                    );
+                                    await load();
+                                  })
+                                }
+                              >
+                                {detail.state === "INITIATED"
+                                  ? "Confirm simulated funding"
+                                  : "Dispatch simulated payout"}{" "}
+                                ↗
+                              </button>
+                            )}
+                          </section>
+                        )}
+                    </section>
+                    <section className="panel">
+                      <div className="split">
+                        <div>
+                          <p className="overline">04 / Immutable evidence</p>
+                          <h3>The milestone journal.</h3>
+                        </div>
+                        <button
+                          className="quiet"
+                          onClick={() =>
+                            download(
+                              "remitstate-" + detail.id + ".json",
+                              detail,
+                            )
+                          }
+                        >
+                          Export record ↗
+                        </button>
+                      </div>
+                      <ol className="timeline">
+                        {detail.milestones.map((m: any) => (
+                          <li key={m.revision}>
+                            <span className="stepNumber">
+                              {String(m.revision).padStart(2, "0")}
+                            </span>
+                            <div>
+                              <div className="split">
+                                <b>{label(m.to_state)}</b>
+                                <time>{time(m.at)}</time>
+                              </div>
+                              <p>
+                                {m.proof ??
+                                  m.reason ??
+                                  descriptions[m.to_state]}
+                              </p>
+                              <span className="small">
+                                {m.actor} ·{" "}
+                                {m.from_state
+                                  ? m.from_state + " → " + m.to_state
+                                  : "Initial intent"}
+                              </span>
+                            </div>
+                          </li>
+                        ))}
+                      </ol>
+                    </section>
+                    {detail.refund && (
+                      <section className="panel refund">
+                        <p className="overline">
+                          Refund evidence / simulated custody ledger
+                        </p>
+                        <div className="split">
+                          <h3>{money(detail.refund.amount)}</h3>
+                          <span className="state refunded">Credited once</span>
+                        </div>
+                        <code>{detail.refund.reference}</code>
+                        <p>
+                          Full original principal, same currency. Replay returns
+                          the existing credit; it does not create a second
+                          refund. This is an internal ledger record—not a bank
+                          refund confirmation.
+                        </p>
+                      </section>
+                    )}
+                  </>
+                ) : (
+                  <div className="panel empty">
+                    <span className="brandmark">↗</span>
+                    <h2>
+                      A clear view starts
+                      <br />
+                      with a recorded intent.
+                    </h2>
+                    <p>
+                      Select a transfer to inspect its current state, full
+                      milestone history and payout or refund evidence.
+                    </p>
+                  </div>
+                )}
+              </div>
+            </section>
+          </>
+        )}
+        <div
+          role="status"
+          aria-live="polite"
+          className={"statusMessage " + (message ? "visible" : "")}
+        >
+          {message}
+        </div>
+        <section className="principles">
+          <div>
+            <span className="overline">The invariants, in plain sight.</span>
+            <h2>
+              Trust the boundary.
+              <br />
+              Inspect the evidence.
+            </h2>
+          </div>
+          <div>
+            <h3>01 / Legal transitions only</h3>
+            <p>
+              Database triggers reject skipped states, revised principal and
+              mutable milestone history—even outside the API handler.
+            </p>
+          </div>
+          <div>
+            <h3>02 / Failure includes recovery</h3>
+            <p>
+              Failure and refund intent share one SQL commit. A worker retry
+              cannot produce a second full-principal credit.
+            </p>
+          </div>
+          <div>
+            <h3>03 / A snapshot, not a promise</h3>
+            <p>
+              Live streams refresh from committed SQL. Production rails, FX,
+              compliance and physical-device validation remain separate gates.
+            </p>
+          </div>
+        </section>
+        <footer>
+          <span>RemitState / Sam Divin</span>
+          <span>Explicit states. Inspectable outcomes.</span>
+        </footer>
+      </main>
+    </>
+  );
+}
