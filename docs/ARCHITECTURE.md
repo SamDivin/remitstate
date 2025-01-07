@@ -12,3 +12,10 @@ flowchart LR
   D --> B[BullMQ / Redis]
   B --> W[Idempotent refund worker]
   W --> L[(Unique transfer credit + REFUNDED)]
+  DB --> SSE[Authenticated canonical SSE snapshots]
+  L --> SSE
+  SSE --> S
+```
+
+The same SQL contract runs on actual PostgreSQL and portable PGlite. PostgreSQL uses SERIALIZABLE transactions with bounded serialization/deadlock retry. Command handlers lock the authenticated actor before checking command receipts, then lock the transfer. The refund worker locks only its transfer. No financial side effect is executed outside the SQL transaction.
+
