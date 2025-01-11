@@ -22,3 +22,11 @@ The SQL outbox remains pending until the atomic credit transaction completes. A 
 A lost worker acknowledgement after commit is safe: terminal transfer/credit/history already exist. No provider HTTP request is made, so this result must not be generalized to bank refunds without a separately reviewed provider idempotency/reconciliation contract. Monitor pending intent age, failed jobs, worker errors, serialization retries, stream counts and infrastructure health before adapting this to a real service.
 
 ## Live clients and disposal
+
+Browser and Flutter streams refresh committed SQL snapshots every second and revalidate sessions. There is no exactly-once notification claim or OS background-delivery guarantee. Mobile pauses streams when backgrounded and refreshes/reconnects on resume. Cancelling a Dart stream closes its dedicated HTTP connection. Session tokens remain transient in memory; app restart requires reauthentication.
+
+The shared workbench keeps at most two heavy databases and uses in-memory demo state. Long-lived active SSE responses defer eviction; close unused tabs/streams before opening more heavy demos. Eviction resets demo sessions/data. Standalone DATABASE_URL / DATABASE_PATH is the persistence path, not the workbench’s eviction lifecycle.
+
+## Test infrastructure
+
+`ADMIN_DATABASE_URL=... TEST_REDIS_URL=... npm run test:postgres` creates/drops an isolated database. `DART_BIN=/path/to/dart ADMIN_DATABASE_URL=... TEST_REDIS_URL=... npm run test:native-http` binds an actual disposable HTTP server and runs the Dart client. Never point these commands at production infrastructure. Flutter 3.50.1/Dart 3.14.0 is the locally executed SDK. Native bundle is a debug asset/kernel export, not a signed APK/IPA or installed-device test.
