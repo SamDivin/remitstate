@@ -1,0 +1,109 @@
+{
+  "checks": [
+    {
+      "name": "Automated axe A/AA: sign-in",
+      "pass": true,
+      "violations": []
+    },
+    {
+      "name": "remitstate-sign-in has no 360px overflow or clipped headings",
+      "pass": true,
+      "width": 360,
+      "clipped": []
+    },
+    {
+      "name": "Sender records real transfer intent with one initial revision",
+      "pass": true
+    },
+    {
+      "name": "Separate operator browser commits funding; sender sees its live SSE milestone",
+      "pass": true
+    },
+    {
+      "name": "Database-backed API rejects a skipped transition even with a valid operator token",
+      "pass": true
+    },
+    {
+      "name": "Reconnect reconstructs all four committed milestones and the payout reference",
+      "pass": true
+    },
+    {
+      "name": "Downloaded record is actual revision-four settlement evidence",
+      "pass": true
+    },
+    {
+      "name": "Failure creates durable intent; dispatcher commits exactly one full-principal refund",
+      "pass": true
+    },
+    {
+      "name": "Repeat dispatch cannot add a second refund milestone or credit",
+      "pass": true
+    },
+    {
+      "name": "Reload restores the canonical five-step failed/refunded history",
+      "pass": true
+    },
+    {
+      "name": "Automated axe A/AA: sender with refunded evidence",
+      "pass": true,
+      "violations": []
+    },
+    {
+      "name": "remitstate has no 360px overflow or clipped headings",
+      "pass": true,
+      "width": 360,
+      "clipped": []
+    },
+    {
+      "name": "Automated axe A/AA: operator workspace",
+      "pass": true,
+      "violations": []
+    },
+    {
+      "name": "remitstate-operator has no 360px overflow or clipped headings",
+      "pass": true,
+      "width": 360,
+      "clipped": []
+    },
+    {
+      "name": "Valid second sender sees no first-sender transfer or receipt evidence",
+      "pass": true
+    },
+    {
+      "name": "Workbench embeds RemitState and exposes all 37 projects",
+      "pass": true
+    }
+  ],
+  "pageErrors": [],
+  "cspErrors": [],
+  "accessibility": [
+    {
+      "state": "sign-in",
+      "violations": [],
+      "incomplete": 1,
+      "engine": {
+        "name": "axe-core",
+        "version": "4.13.0"
+      }
+    },
+    {
+      "state": "sender with refunded evidence",
+      "violations": [],
+      "incomplete": 0,
+      "engine": {
+        "name": "axe-core",
+        "version": "4.13.0"
+      }
+    },
+    {
+      "state": "operator workspace",
+      "violations": [],
+      "incomplete": 0,
+      "engine": {
+        "name": "axe-core",
+        "version": "4.13.0"
+      }
+    }
+  ],
+  "pass": true
+}
