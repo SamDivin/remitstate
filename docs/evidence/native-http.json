@@ -1,0 +1,13 @@
+{
+  "pass": true,
+  "checks": [
+    "Dart client receives real authenticated HTTP/SSE milestones, not injected fixtures",
+    "Native sender reads the committed payout reference",
+    "Native client reads deterministic same-principal refund evidence after real worker dispatch",
+    "Native second sender sees no first-sender records",
+    "Native logout clears the in-memory bearer"
+  ],
+  "boundary": "Dart API/SSE client on host VM, real HTTP to disposable SQL/Nest backend. Not physical mobile hardware or live payment rails.",
+  "database": "PostgreSQL",
+  "queue": "BullMQ / Redis"
+}
