@@ -3,3 +3,5 @@
 00:00 +1: /home/user/repositories/2025-01-remitstate/mobile/test/client_test.dart: parses canonical SSE snapshots and ignores comments/heartbeats
 00:00 +2: /home/user/repositories/2025-01-remitstate/mobile/test/client_test.dart: session-expired SSE never becomes an apparently successful milestone
 00:00 +3: /home/user/repositories/2025-01-remitstate/mobile/test/client_test.dart: bearer authentication is transient and logout clears it, without token-in-URL
+00:00 +4: /home/user/repositories/2025-01-remitstate/mobile/test/client_test.dart: failed logout still clears transient bearer state
+00:00 +5: /home/user/repositories/2025-01-remitstate/mobile/test/client_test.dart: cancelling an infinite HTTP SSE response completes promptly without an unhandled close error
