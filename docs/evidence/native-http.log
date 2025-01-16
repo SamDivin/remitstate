@@ -1,0 +1,3 @@
+
+> remitstate@1.0.0 test:native-http
+> tsx scripts/test-native-http.ts
