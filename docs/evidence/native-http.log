@@ -1,3 +1,13 @@
 
 > remitstate@1.0.0 test:native-http
 > tsx scripts/test-native-http.ts
+
+NATIVE_HTTP_START
+NATIVE_SENDER_AUTHENTICATED
+NATIVE_STREAM_CONNECTED
+NATIVE_OBSERVED_FUNDED
+NATIVE_OBSERVED_DISPATCHED
+NATIVE_OBSERVED_SETTLED
+NATIVE_STREAM_CANCELLED
+{"pass":true,"checks":["Dart client receives real authenticated HTTP/SSE milestones, not injected fixtures","Native sender reads the committed payout reference","Native client reads deterministic same-principal refund evidence after real worker dispatch","Native second sender sees no first-sender records","Native logout clears the in-memory bearer"],"boundary":"Dart API/SSE client on host VM, real HTTP to disposable SQL/Nest backend. Not physical mobile hardware or live payment rails."}
+PostgreSQL idle connection closed: 57P01
