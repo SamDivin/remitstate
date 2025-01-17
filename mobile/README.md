@@ -18,3 +18,10 @@ The configured value is the **origin only**, without an /apps or /api suffix. Th
 
 Sign in as sam or ines with the API’s seeded demo password. Tokens remain process-memory state only and are never persisted to preferences/SQLite or passed in URLs. Restart requires sign-in. Sender identity and scope are enforced by the API. A second browser/operator context advances synthetic funding/dispatch/payout.
 
+Streams own separate HTTP transports so cancelling a perpetual response is prompt. On network failure, the UI retains its last snapshot and reconnects; on foreground resume it refreshes canonical SQL. There is no background-OS execution guarantee or hardware-backed-key claim.
+
+## Real HTTP acceptance
+
+From repository root, set ADMIN_DATABASE_URL, TEST_REDIS_URL and optional DART_BIN, then `npm run test:native-http`. The script creates a disposable database, binds Nest to a test port, runs the actual Dart HTTP/SSE client and tears down. It verifies live milestones, payout reference, deterministic refund evidence, sender isolation and token clearing.
+
+Executed: seven Flutter tests, static analysis, debug bundle and actual-server Dart acceptance. Not executed: APK/AAB/IPA signing, physical phone, actual provider transfer/refund, platform background delivery, hardware or biometric claims. No real recipients or funds belong in this demo.
