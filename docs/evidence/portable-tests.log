@@ -5,3 +5,7 @@
 
 [1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/user/repositories/2025-01-remitstate[39m
 
+ [32m✓[39m tests/api.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 4929[2mms[22m[39m
+   [33m[2m✓[22m[39m actual HTTP event stream shows the initial snapshot then a newly committed milestone, and logout revokes it [33m 2027[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
