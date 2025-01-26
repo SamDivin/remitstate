@@ -95,3 +95,36 @@ Future<void> main() async {
     for (final state in ['FUNDED', 'DISPATCHED', 'FAILED']) {
       failure = await step(
         failure,
+        state,
+        state == 'FAILED' ? {'reason': 'Simulated native payout failure'} : {},
+      );
+    }
+    await ops.call('POST', '/refund-dispatch', body: {});
+    final refunded = await sender
+        .watch(failure['id'] as String)
+        .firstWhere((t) => t['state'] == 'REFUNDED')
+        .timeout(const Duration(seconds: 8));
+    check(
+      refunded['refund']['reference'] == 'RF-${failure['id']}' &&
+          int.parse('${refunded['refund']['amount']}') == 76000,
+      'Native client reads deterministic same-principal refund evidence after real worker dispatch',
+    );
+    check(
+      (await other.workspace())['transfers'].isEmpty as bool,
+      'Native second sender sees no first-sender records',
+    );
+    await sender.logout();
+    check(sender.token == null, 'Native logout clears the in-memory bearer');
+    stdout.writeln(
+      jsonEncode({
+        'pass': true,
+        'checks': checks,
+        'boundary': 'Dart API/SSE client on host VM, real HTTP to disposable SQL/Nest backend. Not physical mobile hardware or live payment rails.',
+      }),
+    );
+  } finally {
+    sender.close();
+    ops.close();
+    other.close();
+  }
+}
