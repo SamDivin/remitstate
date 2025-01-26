@@ -63,3 +63,35 @@ Future<void> main() async {
     }
 
     try {
+      await observed('INITIATED');
+      stderr.writeln('NATIVE_STREAM_CONNECTED');
+      for (final state in ['FUNDED', 'DISPATCHED', 'SETTLED']) {
+        transfer = await step(
+          transfer,
+          state,
+          state == 'SETTLED' ? {'proof': 'SIM-NATIVE-PAYOUT-001'} : {},
+        );
+        await observed(state);
+        stderr.writeln('NATIVE_OBSERVED_$state');
+      }
+      check(
+        states.toSet().containsAll([
+          'INITIATED',
+          'FUNDED',
+          'DISPATCHED',
+          'SETTLED',
+        ]),
+        'Dart client receives real authenticated HTTP/SSE milestones, not injected fixtures',
+      );
+      check(
+        transfer['proof'] == 'SIM-NATIVE-PAYOUT-001',
+        'Native sender reads the committed payout reference',
+      );
+    } finally {
+      await sub.cancel().timeout(const Duration(seconds: 2));
+      stderr.writeln('NATIVE_STREAM_CANCELLED');
+    }
+    var failure = await create('native-create-failure');
+    for (final state in ['FUNDED', 'DISPATCHED', 'FAILED']) {
+      failure = await step(
+        failure,
