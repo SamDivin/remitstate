@@ -30,3 +30,36 @@ Future<void> main() async {
       'destination': 'UG',
       'recipient': 'Fictitious native recipient',
     },
+    key: key,
+  );
+  Future<Map<String, dynamic>> step(
+    Map<String, dynamic> t,
+    String state,
+    Map<String, dynamic> extra,
+  ) => ops.call(
+    'POST',
+    '/transfers/${t['id']}/transition',
+    body: {'expectedRevision': t['revision'], 'state': state, ...extra},
+    key: 'native-${t['id']}-$state',
+  );
+  try {
+    await sender.login('sam', 'demo-progress2023');
+    stderr.writeln('NATIVE_SENDER_AUTHENTICATED');
+    await ops.login('ops', 'demo-progress2023');
+    await other.login('ines', 'demo-progress2023');
+    var transfer = await create('native-create-success');
+    final states = <String>[];
+    final sub = sender.watch(transfer['id'] as String).listen((t) {
+      states.add(t['state'] as String);
+    });
+    Future<void> observed(String value) async {
+      final deadline = DateTime.now().add(const Duration(seconds: 8));
+      while (!states.contains(value)) {
+        if (DateTime.now().isAfter(deadline)) {
+          throw StateError('Missing live native milestone: $value');
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+      }
+    }
+
+    try {
