@@ -1,0 +1,3 @@
+:HL["/apps/remitstate/_next/static/css/ac1de837a8cafce7.css","style"]
+1:[["children",{"s":"__PAGE__","h":160}]]
+0:{"b":"Jk98dfI9u5tYAHeN_RhXc","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
