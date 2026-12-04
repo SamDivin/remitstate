@@ -1,5 +1,7 @@
 # RemitState
 
+**Repository:** [SamDivin/remitstate](https://github.com/SamDivin/remitstate) · **Public**
+
 **Money moves. Uncertainty shouldn’t.**
 
 An inspectable transfer lifecycle: strict state transitions, live sender milestones and deterministic recovery when the simulated payout leg fails.
@@ -97,4 +99,4 @@ The server bootstraps an owner-backed demo schema. Trigger protection applies to
 
 ## Project context
 
-January 2025 identifies a **retrospective curriculum position**, not a claim of contemporaneous implementation. Personal owner: `SamDivin`; planned public visibility within the Hybrid portfolio, no organizations. Source, execution evidence and limitations—not invented uptake or historical activity—are the portfolio artifact. [History provenance](docs/HISTORY_PROVENANCE.md).
+January 2025 identifies a **retrospective curriculum position**, not a claim of contemporaneous implementation. Personal owner: `SamDivin`; **public repository** within the Hybrid portfolio, no organizations. [Publication record](docs/PUBLICATION.md). Source, execution evidence and limitations—not invented uptake or historical activity—are the portfolio artifact. [History provenance](docs/HISTORY_PROVENANCE.md).
